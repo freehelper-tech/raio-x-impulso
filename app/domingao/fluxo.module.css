@@ -1,0 +1,6 @@
+/* Só a resposta escolhida pode parecer marcada. O efeito de passar o mouse ficava preso
+   no ponto do último toque e acendia uma opção da pergunta seguinte. */
+.op { -webkit-tap-highlight-color: transparent; }
+.op:hover:not(:global(.selected)) { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); transform: none; }
+.op:global(.selected):hover { transform: none; }
+.op:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

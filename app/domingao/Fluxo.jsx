@@ -10,6 +10,7 @@ import {
 } from "@/lib/diagnostico";
 import { montarResultado, celular, emailOk } from "@/lib/domingao";
 import TelaFinal from "./TelaFinal";
+import s from "./fluxo.module.css";
 
 // A origem é fixa nesta campanha, então a pergunta "como chegou" sai do fluxo.
 const PERFIL = PERFIL_TODOS.filter((p) => p.field !== "origem");
@@ -249,7 +250,7 @@ export default function Fluxo() {
               <div className="options">
                 {q.options.map((opt) => (
                   <button key={opt.value}
-                    className={`opt-btn ${respostas["q" + q.id] === opt.value ? "selected" : ""}`}
+                    className={`opt-btn ${s.op} ${respostas["q" + q.id] === opt.value ? "selected" : ""}`}
                     onClick={() => escolherDiag(q.id, opt.value)}>
                     <span className="opt-letra">{opt.letra}</span>{opt.label}
                   </button>
@@ -268,7 +269,7 @@ export default function Fluxo() {
             <div className="options">
               {perfilAtual.options.map((opt) => (
                 <button key={opt}
-                  className={`opt-btn ${perfil[perfilAtual.field] === opt ? "selected" : ""}`}
+                  className={`opt-btn ${s.op} ${perfil[perfilAtual.field] === opt ? "selected" : ""}`}
                   onClick={() => escolherPerfil(perfilAtual.field, opt)}>
                   {opt}
                 </button>

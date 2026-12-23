@@ -37,13 +37,20 @@
   .etapas { grid-template-columns: var(--colunas); gap: 0; } .etapas div { padding-right: 36px; }
   .depois { padding: 76px 0 60px; } .depois .w { grid-template-columns: 3fr 2fr; gap: 60px; }
 }
-/* PDF: uma página A4, com as cores */
+/* PDF em uma página A4. Cores chapadas: o iPhone pinta de preto os degradês com
+   transparência. Folga na altura porque ele também coloca margens próprias. */
 @media print {
-  .tela { font-size: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .hero { padding: 28px 0 36px; } .logo { height: 54px; } .oi { margin-top: 26px; font-size: 16px; }
-  .hero h1 { font-size: 36px; } .lead { font-size: 15px; margin-top: 12px; }
-  .plano { padding: 32px 0; } .plano h2, .depois h2 { font-size: 26px; }
-  .dias { gap: 10px; margin: 20px 0 0; } .dias i { max-width: 54px; font-size: 18px; }
-  .etapas { grid-template-columns: 1fr; gap: 16px; margin-top: 20px; } .etapas div { gap: 2px; padding: 0; } .etapas h3 { font-size: 18px; } .etapas p { font-size: 14px; }
-  .depois { padding: 28px 0 16px; } .depois .w { display: block; } .botoes, .rodape button { display: none; }
+  :global(#page-resultado):has(.tela) { min-height: 0; }
+  .tela { font-size: 13px; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hero { padding: 34px 0 26px; background: #C8FA3C; }
+  .hero::before { width: 300px; height: 300px; right: -90px; top: -110px; background: #6CEB4B; }
+  .hero::after { display: none; }
+  .logo { height: 44px; } .oi { margin-top: 16px; font-size: 14px; }
+  .hero h1 { font-size: 28px; margin-top: 4px; } .lead { font-size: 14px; margin-top: 8px; }
+  .plano { padding: 24px 0; } .plano h2, .depois h2 { font-size: 22px; }
+  .dias { gap: 10px; margin: 14px 0 0; } .dias i { width: 40px; font-size: 15px; }
+  .etapas { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; } .etapas div { gap: 1px; padding: 0; } .etapas h3 { font-size: 16px; } .etapas p { font-size: 13px; }
+  .hero, .plano, .depois { break-inside: avoid; }
+  .depois { padding: 22px 0 10px; } .depois .w { display: block; } .depois p { margin-top: 6px; }
+  .rodape { padding-bottom: 0; font-size: 12px; } .botoes, .rodape button { display: none; }
 }
