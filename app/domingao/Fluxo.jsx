@@ -6,15 +6,13 @@ import { useState, useRef, useEffect } from "react";
 import {
   QUESTIONS,
   PERFIL as PERFIL_TODOS,
-  calcular,
-  montarLaudo,
   cpfValido,
 } from "@/lib/diagnostico";
-import { PROXIMOS, celular, emailOk } from "@/lib/domingao";
+import { montarResultado, celular, emailOk } from "@/lib/domingao";
+import TelaFinal from "./TelaFinal";
 
 // A origem é fixa nesta campanha, então a pergunta "como chegou" sai do fluxo.
 const PERFIL = PERFIL_TODOS.filter((p) => p.field !== "origem");
-const ESTAGIO = Object.fromEntries(QUESTIONS[1].options.map((o) => [o.value, o.label]));
 const evento = (t) => { try { navigator.sendBeacon("/api/domingao/evento?t=" + t); } catch {} };
 const novoId = () => crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 
@@ -40,7 +38,6 @@ export default function Fluxo() {
   const [enviando, setEnviando] = useState(false);
   const [laudo, setLaudo] = useState(null);
   const id = useRef(null); // mesmo id em todas as tentativas: não duplica
-  const [dataLaudo, setDataLaudo] = useState("");
 
   const [loadShown, setLoadShown] = useState([]);
 
@@ -153,8 +150,7 @@ export default function Fluxo() {
     setEnviando(false);
     if (!gravou) return setErro(falha);
 
-    setLaudo(montarLaudo(nome.trim(), respostas, calcular(respostas)));
-    setDataLaudo(new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }));
+    setLaudo(montarResultado(respostas));
     setPagina("resultado");
     window.scrollTo(0, 0);
   }
@@ -334,91 +330,7 @@ export default function Fluxo() {
   /* ══════════════════ RESULTADO ══════════════════ */
   const Resultado = laudo && (
     <div className={`page ${pagina === "resultado" ? "active" : ""}`} id="page-resultado">
-      <div className="resultado-topbar">
-        <div className="logo"><img src="/logo.png" alt="Impulso Stone" /></div>
-        <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-          <button className="btn-share" onClick={compartilhar}>Compartilhar</button>
-          <button className="btn-salvar" onClick={() => window.print()}>↓ Salvar diagnóstico</button>
-        </div>
-      </div>
-
-      <div className="laudo-wrap">
-        <div className="laudo-card">
-          <div className="laudo-topo">
-            <div>
-              <div className="logo" style={{ marginBottom: "0.4rem" }}><img src="/logo.png" alt="Impulso Stone" /></div>
-              <div style={{ fontSize: "0.82rem", opacity: 0.6 }}>Raio-X do Negócio</div>
-            </div>
-            <div className="meta">
-              <div>{dataLaudo}</div><div>Diagnóstico gratuito</div><div><strong>Impulso Stone</strong></div>
-            </div>
-          </div>
-
-          <div className="laudo-corpo">
-            {/* Header encorajador — pouco texto, tom de "você já está à frente" */}
-            <span className={`res-badge ${laudo.classe}`}>{laudo.badge}</span>
-            <h2 className="res-parabens">Parabéns, {nome.trim()}! 🎉</h2>
-            <p className="res-encoraja">
-              Seu momento: <strong>{ESTAGIO[respostas.q2]}</strong>.<br />
-              Só de fazer esse diagnóstico, você já está <strong>à frente de muita gente</strong>.
-              Falta pouco pra faturar mais e crescer — e o caminho começa aqui.
-            </p>
-
-            {/* Foco único */}
-            <div className={`foco-unico ${laudo.classe}`}>
-              <div className="fu-label">Seu foco nº 1 agora</div>
-              <div className="fu-titulo" dangerouslySetInnerHTML={{ __html: laudo.titulo }} />
-              <p className="fu-resumo">{laudo.resumo}</p>
-            </div>
-
-            {/* Roadmap / barra de progresso alinhada ao plano de 7 dias */}
-            <div className={`roadmap ${laudo.classe}`}>
-              <div className="rm-head">
-                <span className="rm-label">Seu plano de 7 dias para {laudo.desafio}</span>
-                <span className="rm-count">0 / 3 passos</span>
-              </div>
-              <div className="rm-bar"><i /><i /><i /></div>
-              <div className="rm-steps">
-                {laudo.acoes.map((a, i) => (
-                  <div className="rm-step" key={i}>
-                    <div className="rm-n">{i + 1}</div>
-                    <div className="rm-txt"><strong>{a.titulo}</strong><p>{a.texto}</p></div>
-                  </div>
-                ))}
-              </div>
-              <p className="rm-foot">Complete esses 3 passos e você já sente a diferença no seu negócio.</p>
-            </div>
-
-            {/* Próximos passos: sem link; quem chama a pessoa é a Stone */}
-            <div className="roadmap">
-              <div className="rm-head"><span className="rm-label">{nome.trim()}, seu cadastro foi recebido. E agora?</span></div>
-              <div className="rm-steps">
-                {PROXIMOS.map((p, i) => (
-                  <div className="rm-step" key={i}>
-                    <div className="rm-n">{i + 1}</div>
-                    <div className="rm-txt"><strong>{p.titulo}</strong><p>{p.texto}</p></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="cta-group">
-              <button className="btn-comunidade cta-full" onClick={() => window.print()}>↓ Baixar meu diagnóstico em PDF</button>
-            </div>
-          </div>
-
-          <div className="laudo-rodape">
-            <div>
-              <div className="logo"><img src="/logo.png" alt="Impulso Stone" /></div>
-              <p>Programa de educação e mentoria para empreendedores</p>
-            </div>
-            <div className="cta">impulsostone.com.br</div>
-          </div>
-        </div>
-
-        <button onClick={reiniciar} style={{ display: "block", margin: "1.5rem auto 0", background: "none", border: "none", color: "#999", fontSize: "0.85rem", cursor: "pointer" }}>
-          Refazer diagnóstico
-        </button>
-      </div>
+      <TelaFinal nome={nome.trim()} r={laudo} compartilhar={compartilhar} reiniciar={reiniciar} />
     </div>
   );
 

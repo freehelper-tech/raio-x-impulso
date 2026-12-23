@@ -1,0 +1,49 @@
+/* Tela final da campanha, com as cores e os círculos do KV do Impulso Stone */
+.tela { width: 100%; font-size: 17px; line-height: 1.5; color: #004132; background: #fff; overflow: hidden; }
+.tela b, .tela h1, .tela h2, .tela h3 { font-weight: 600; }
+.w { max-width: 1080px; margin: 0 auto; padding: 0 24px; position: relative; }
+.hero { position: relative; overflow: hidden; background: linear-gradient(160deg, #6bee3a 0%, rgba(200,250,60,0) 55%), #C8FA3C; padding: 28px 0 56px; }
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; }
+.hero::before { width: 460px; height: 460px; right: -190px; top: -150px; background: linear-gradient(90deg, rgba(200,250,60,0) 10%, #00D700); }
+.hero::after { width: 340px; height: 340px; left: -210px; bottom: -170px; background: linear-gradient(200deg, #00D700, rgba(200,250,60,0) 80%); }
+.hero .w { z-index: 1; }
+.logo { height: 58px; width: auto; display: block; }
+.oi { margin-top: 48px; font-size: 19px; overflow-wrap: anywhere; }
+.hero h1 { font-size: clamp(34px, 5.4vw, 62px); line-height: 1.05; letter-spacing: -.025em; margin-top: 10px; max-width: 15em; text-wrap: balance; }
+.lead { margin-top: 20px; max-width: 34em; font-size: 18px; }
+.plano { background: #004132; color: #F0F8F2; padding: 56px 0 60px; }
+.plano h2, .depois h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+.dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 30px 0 8px; }
+.dias i { font-style: normal; font-weight: 600; aspect-ratio: 1; width: 100%; max-width: 92px; border-radius: 50%; display: grid; place-items: center; font-size: clamp(17px, 2.4vw, 28px); color: #004132; background: var(--cor); }
+.a { --cor: #D1FF29; } .b { --cor: #6CEB4B; } .c { --cor: #11C76F; }
+.etapas { display: grid; gap: 30px; margin-top: 30px; }
+.etapas div { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.etapas span { font-weight: 600; color: var(--cor); }
+.etapas h3 { font-size: 22px; line-height: 1.2; text-wrap: balance; }
+.etapas p { color: #cfe3d8; font-size: 16px; }
+.depois { padding: 56px 0 48px; }
+.depois .w { display: grid; gap: 28px; }
+.depois p { margin-top: 12px; color: #325645; max-width: 36em; }
+.botoes { display: grid; gap: 12px; align-content: center; }
+.botoes button { font-family: inherit; font-size: 17px; font-weight: 600; border-radius: 999px; min-height: 56px; padding: 0 28px; border: 2px solid #004132; background: #fff; color: #004132; cursor: pointer; }
+.botoes button:first-child { background: #004132; color: #D1FF29; }
+.tela button:focus-visible { outline: 3px solid #00AF55; outline-offset: 3px; }
+.rodape { max-width: 1080px; margin: 0 auto; padding: 0 24px 28px; color: #325645; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.rodape button { background: none; border: 0; padding: 12px 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+@media (min-width: 800px) {
+  .hero { padding: 36px 0 84px; } .logo { height: 72px; } .oi { margin-top: 64px; }
+  .hero::before { width: 640px; height: 640px; right: -120px; top: -120px; }
+  .plano { padding: 76px 0; } .dias { gap: 0; }
+  .etapas { grid-template-columns: var(--colunas); gap: 0; } .etapas div { padding-right: 36px; }
+  .depois { padding: 76px 0 60px; } .depois .w { grid-template-columns: 3fr 2fr; gap: 60px; }
+}
+/* PDF: uma página A4, com as cores */
+@media print {
+  .tela { font-size: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hero { padding: 28px 0 36px; } .logo { height: 54px; } .oi { margin-top: 26px; font-size: 16px; }
+  .hero h1 { font-size: 36px; } .lead { font-size: 15px; margin-top: 12px; }
+  .plano { padding: 32px 0; } .plano h2, .depois h2 { font-size: 26px; }
+  .dias { gap: 10px; margin: 20px 0 0; } .dias i { max-width: 54px; font-size: 18px; }
+  .etapas { grid-template-columns: 1fr; gap: 16px; margin-top: 20px; } .etapas div { gap: 2px; padding: 0; } .etapas h3 { font-size: 18px; } .etapas p { font-size: 14px; }
+  .depois { padding: 28px 0 16px; } .depois .w { display: block; } .botoes, .rodape button { display: none; }
+}
