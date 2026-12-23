@@ -34,7 +34,7 @@ export default function Home() {
   const [enviando, setEnviando] = useState(false);
   const [laudo, setLaudo] = useState(null);
   const [diagId, setDiagId] = useState(null);
-  // "criada" = conta nova (login automático) | "jaexiste" | "falhou" | null
+  // "criada" = conta nova (login automático) | "jaexiste" | "cpfexiste" | "falhou" | null
   const [conta, setConta] = useState(null);
   const [dataLaudo, setDataLaudo] = useState("");
 
@@ -169,6 +169,7 @@ export default function Home() {
       const dk = await rk.json().catch(() => ({}));
       if (dk?.criado) situacao = "criada";
       else if (dk?.jaExiste) situacao = "jaexiste";
+      else if (dk?.cpfJaExiste) situacao = "cpfexiste";
     } catch {}
     setConta(situacao);
 
@@ -478,6 +479,15 @@ export default function Home() {
                 <div className="sa-txt">
                   <strong>Esse e-mail já tem conta na comunidade</strong>
                   <p>Ao clicar, entre com o e-mail e a senha que você já usa lá. Se não lembrar, use “esqueci minha senha” na tela de login.</p>
+                </div>
+              </div>
+            )}
+            {conta === "cpfexiste" && (
+              <div className="salvar-aviso">
+                <span className="sa-ico">🔑</span>
+                <div className="sa-txt">
+                  <strong>Esse CPF já tem conta na comunidade</strong>
+                  <p>Você já se cadastrou antes, com outro e-mail. Ao clicar, entre com o e-mail e a senha daquele cadastro. Se não lembrar da senha, use “esqueci minha senha” na tela de login.</p>
                 </div>
               </div>
             )}

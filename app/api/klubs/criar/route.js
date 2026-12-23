@@ -199,10 +199,27 @@ export async function POST(req) {
           { headers: { "Set-Cookie": cookieLimpar() } }
         );
       }
-      // Outra validação (ex.: opção fora da lista) — devolve pro cliente.
-      const erros = {};
-      for (const [k, v] of Object.entries(errs)) erros[k] = Array.isArray(v) ? v[0] : String(v);
-      return Response.json({ ok: false, erros }, { status: 200 });
+      // CPF já usado em outra conta da comunidade: a pessoa já é membro com outro
+      // e-mail. Sem login automático — ela entra pela tela de login.
+      const cpfJaExiste = Object.entries(errs).some(
+        ([k, v]) =>
+          /cpf/i.test(k) &&
+          /exist|taken|cadastrad|registrad|utilizad|em uso|unique|duplic|já|ja /i.test(JSON.stringify(v))
+      );
+      if (cpfJaExiste) {
+        return Response.json(
+          { ok: true, cpfJaExiste: true },
+          { headers: { "Set-Cookie": cookieLimpar() } }
+        );
+      }
+      // Outra validação (ex.: opção fora da lista). Registra só QUAIS campos a
+      // Klubs recusou (nunca os valores) para dar pra diagnosticar depois.
+      console.error("Klubs recusou o cadastro:", resp.status, "campos:", Object.keys(errs).join(", ") || "(sem detalhe)");
+      const campos = Object.keys(errs);
+      return Response.json(
+        { ok: false, campos },
+        { status: 200, headers: { "Set-Cookie": cookieLimpar() } }
+      );
     }
 
     console.error("Klubs POST /users falhou:", resp.status);
