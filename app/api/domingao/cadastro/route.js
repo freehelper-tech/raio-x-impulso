@@ -44,6 +44,7 @@ export async function POST(req) {
   const r = {};
   for (const q of QUESTIONS) {
     const v = b.respostas?.["q" + q.id];
+    if (q.id === 3 && v == null) { r.q3 = null; continue; } // faturamento saiu do fluxo em 23/12
     if (!q.options.some((o) => o.value === v)) return erro("geral", "Faltou responder uma pergunta.");
     r["q" + q.id] = v;
   }

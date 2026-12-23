@@ -4,7 +4,7 @@
    não cria conta, não faz login e não pede senha. Mudanças aqui não afetam a raiz. */
 import { useState, useRef, useEffect } from "react";
 import {
-  QUESTIONS,
+  QUESTIONS as QUESTIONS_TODAS,
   PERFIL as PERFIL_TODOS,
   cpfValido,
 } from "@/lib/diagnostico";
@@ -17,13 +17,15 @@ const PERFIL = PERFIL_TODOS.filter((p) => p.field !== "origem");
 const evento = (t) => { try { navigator.sendBeacon("/api/domingao/evento?t=" + t); } catch {} };
 const novoId = () => crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 
-const N_DIAG = QUESTIONS.length; // 8
+// Sem a pergunta 3 (faturamento): parecia repetida com a da renda, que a Klubs exige.
+const QUESTIONS = QUESTIONS_TODAS.filter((q) => q.id !== 3);
+const N_DIAG = QUESTIONS.length; // 7
 const N_PERFIL = PERFIL.length; // 3
-const TOTAL_Q = N_DIAG + N_PERFIL; // 11
+const TOTAL_Q = N_DIAG + N_PERFIL; // 10
 
 export default function Fluxo() {
   const [pagina, setPagina] = useState("hero");
-  // step: 0 = nome | 1..8 = diagnóstico | 9..11 = perfil | "loading" | "captura"
+  // step: 0 = nome | 1..7 = diagnóstico | 8..10 = perfil | "loading" | "captura"
   const [step, setStep] = useState(0);
 
   const [nome, setNome] = useState("");
@@ -66,13 +68,13 @@ export default function Fluxo() {
     setStep(1);
   }
 
-  // diagnóstico (steps 1..8)
+  // diagnóstico (steps 1..7)
   function escolherDiag(qid, valor) {
     setRespostas((p) => ({ ...p, ["q" + qid]: valor }));
-    setTimeout(() => setStep(qid < N_DIAG ? qid + 1 : N_DIAG + 1), 280);
+    setTimeout(() => setStep(QUESTIONS.findIndex((q) => q.id === qid) + 2), 280);
   }
 
-  // perfil (steps 9..11)
+  // perfil (steps 8..10)
   function escolherPerfil(field, valor) {
     setPerfil((p) => ({ ...p, [field]: valor }));
     setTimeout(() => {
@@ -240,11 +242,11 @@ export default function Fluxo() {
           </div>
         )}
 
-        {/* diagnóstico 1..8 */}
-        {QUESTIONS.map((q) =>
-          step === q.id ? (
+        {/* diagnóstico 1..7 */}
+        {QUESTIONS.map((q, i) =>
+          step === i + 1 ? (
             <div className="quiz-step active" key={q.id}>
-              <div className="step-num-label">Pergunta {q.id} de {TOTAL_Q}</div>
+              <div className="step-num-label">Pergunta {i + 1} de {TOTAL_Q}</div>
               <h2>{q.label}</h2>
               {q.sub && <p className="sub">{q.sub}</p>}
               <div className="options">
@@ -260,7 +262,7 @@ export default function Fluxo() {
           ) : null
         )}
 
-        {/* perfil 9..11 */}
+        {/* perfil 8..10 */}
         {perfilAtual && (
           <div className="quiz-step active" key={perfilAtual.field}>
             <div className="step-num-label">Pergunta {step} de {TOTAL_Q}</div>
