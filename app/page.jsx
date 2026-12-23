@@ -170,6 +170,7 @@ export default function Home() {
       if (dk?.criado) situacao = "criada";
       else if (dk?.jaExiste) situacao = "jaexiste";
       else if (dk?.cpfJaExiste) situacao = "cpfexiste";
+      else if (dk?.telJaExiste) situacao = "telexiste";
     } catch {}
     setConta(situacao);
 
@@ -487,6 +488,15 @@ export default function Home() {
                 <span className="sa-ico">🔑</span>
                 <div className="sa-txt">
                   <strong>Esse CPF já tem conta na comunidade</strong>
+                  <p>Você já se cadastrou antes, com outro e-mail. Ao clicar, entre com o e-mail e a senha daquele cadastro. Se não lembrar da senha, use “esqueci minha senha” na tela de login.</p>
+                </div>
+              </div>
+            )}
+            {conta === "telexiste" && (
+              <div className="salvar-aviso">
+                <span className="sa-ico">🔑</span>
+                <div className="sa-txt">
+                  <strong>Esse WhatsApp já tem conta na comunidade</strong>
                   <p>Você já se cadastrou antes, com outro e-mail. Ao clicar, entre com o e-mail e a senha daquele cadastro. Se não lembrar da senha, use “esqueci minha senha” na tela de login.</p>
                 </div>
               </div>

@@ -188,33 +188,28 @@ export async function POST(req) {
     if (resp.status === 422 || resp.status === 409) {
       const data = await resp.json().catch(() => ({}));
       const errs = data?.errors || {};
-      const emailJaExiste = JSON.stringify(errs.email || "")
-        .toLowerCase()
-        .match(/exist|taken|cadastrad|registrad/);
-      if (emailJaExiste || resp.status === 409) {
-        // Já é membro: NÃO damos login automático (quem digitou o e-mail pode não
-        // ser o dono da conta). A pessoa entra pela tela de login, com a senha dela.
+      // "Já está em uso" em e-mail, CPF ou telefone = a pessoa já tem conta na
+      // comunidade (a Klubs exige os três únicos). Sem login automático: quem
+      // digitou pode não ser o dono — entra pela tela de login, com a senha.
+      const JA_USADO = /exist|taken|cadastrad|registrad|utilizad|em uso|unique|duplic|já|ja /i;
+      const jaUsado = (reChave) =>
+        Object.entries(errs).some(([k, v]) => reChave.test(k) && JA_USADO.test(JSON.stringify(v)));
+      const motivo =
+        resp.status === 409 || jaUsado(/^email$/i) ? "jaExiste"
+        : jaUsado(/cpf/i) ? "cpfJaExiste"
+        : jaUsado(/^phone$/i) ? "telJaExiste"
+        : null;
+      if (motivo) {
         return Response.json(
-          { ok: true, jaExiste: true },
-          { headers: { "Set-Cookie": cookieLimpar() } }
-        );
-      }
-      // CPF já usado em outra conta da comunidade: a pessoa já é membro com outro
-      // e-mail. Sem login automático — ela entra pela tela de login.
-      const cpfJaExiste = Object.entries(errs).some(
-        ([k, v]) =>
-          /cpf/i.test(k) &&
-          /exist|taken|cadastrad|registrad|utilizad|em uso|unique|duplic|já|ja /i.test(JSON.stringify(v))
-      );
-      if (cpfJaExiste) {
-        return Response.json(
-          { ok: true, cpfJaExiste: true },
+          { ok: true, [motivo]: true },
           { headers: { "Set-Cookie": cookieLimpar() } }
         );
       }
       // Outra validação (ex.: opção fora da lista). Registra só QUAIS campos a
       // Klubs recusou (nunca os valores) para dar pra diagnosticar depois.
-      console.error("Klubs recusou o cadastro:", resp.status, "campos:", Object.keys(errs).join(", ") || "(sem detalhe)");
+      // Mensagens com e-mails e números mascarados, por garantia.
+      const msgs = JSON.stringify(errs).replace(/[^\s"@]+@[^\s"@]+/g, "<email>").replace(/\d/g, "#").slice(0, 600);
+      console.error("Klubs recusou o cadastro:", resp.status, "campos:", Object.keys(errs).join(", ") || "(sem detalhe)", "| msgs:", msgs);
       const campos = Object.keys(errs);
       return Response.json(
         { ok: false, campos },
