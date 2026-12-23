@@ -10,6 +10,36 @@ import {
 } from "@/lib/diagnostico";
 import { montarTrilha } from "@/lib/conteudos";
 
+// Avisos do resultado quando a conta na comunidade NÃO foi criada agora.
+// A Klubs exige e-mail, CPF e WhatsApp únicos: se algum já existe, a pessoa
+// entra com o cadastro antigo ou refaz esta etapa com outros dados.
+const AVISOS_CONTA = {
+  jaexiste: {
+    ico: "🔑",
+    titulo: "Esse e-mail já está cadastrado na comunidade",
+    texto: "Para acessar os conteúdos, entre com esse e-mail e a senha que você já usa lá. Se não lembrar da senha, use “esqueci minha senha” na tela de login. Se preferir, refaça o cadastro com outro e-mail.",
+    botao: "Usar outro e-mail",
+  },
+  telexiste: {
+    ico: "🔑",
+    titulo: "Esse WhatsApp já está cadastrado na comunidade",
+    texto: "Para acessar os conteúdos, entre com o e-mail e a senha do seu cadastro anterior. Se não lembrar da senha, use “esqueci minha senha” na tela de login. Se preferir, refaça o cadastro com outro WhatsApp.",
+    botao: "Usar outro WhatsApp",
+  },
+  cpfexiste: {
+    ico: "🔑",
+    titulo: "Esse CPF já está cadastrado na comunidade",
+    texto: "Para acessar os conteúdos, entre com o e-mail e a senha do seu cadastro anterior. Se não lembrar da senha, use “esqueci minha senha” na tela de login. Se digitou o CPF errado, corrija e tente de novo.",
+    botao: "Corrigir meus dados",
+  },
+  falhou: {
+    ico: "⚠️",
+    titulo: "Não conseguimos criar seu acesso à comunidade agora",
+    texto: "Seu diagnóstico está pronto aqui embaixo. Para entrar na comunidade, confira seus dados e tente de novo em alguns minutos.",
+    botao: "Tentar de novo",
+  },
+};
+
 const N_DIAG = QUESTIONS.length; // 8
 const N_PERFIL = PERFIL.length; // 4
 const TOTAL_Q = N_DIAG + N_PERFIL; // 12
@@ -34,6 +64,7 @@ export default function Home() {
   const [enviando, setEnviando] = useState(false);
   const [laudo, setLaudo] = useState(null);
   const [diagId, setDiagId] = useState(null);
+  const salvo = useRef({ email: "", id: null }); // diagnóstico já gravado nesta sessão
   // "criada" = conta nova (login automático) | "jaexiste" | "cpfexiste" | "falhou" | null
   const [conta, setConta] = useState(null);
   const [dataLaudo, setDataLaudo] = useState("");
@@ -134,8 +165,8 @@ export default function Home() {
 
     setEnviando(true);
     // 1) grava o lead na nossa base (sem CPF/senha)
-    let idSalvo = null;
-    try {
+    let idSalvo = salvo.current.email === em ? salvo.current.id : null;
+    if (!idSalvo) try {
       const r = await fetch("/api/diagnostico", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -143,7 +174,7 @@ export default function Home() {
         body: JSON.stringify({ email: em, lgpd: true, respostas }),
       });
       const d = await r.json().catch(() => ({}));
-      if (d?.id) { setDiagId(d.id); idSalvo = d.id; }
+      if (d?.id) { setDiagId(d.id); idSalvo = d.id; salvo.current = { email: em, id: d.id }; }
     } catch {}
 
     // 2) cria o membro na comunidade (Klubs) com tudo que já coletamos
@@ -179,7 +210,17 @@ export default function Home() {
     window.scrollTo(0, 0);
   }
 
+  // Volta só para a etapa de cadastro (mantém as respostas) para tentar com outros dados.
+  function voltarCadastro() {
+    setErro("");
+    setConta(null);
+    setPagina("quiz");
+    setStep("captura");
+    window.scrollTo(0, 0);
+  }
+
   function reiniciar() {
+    salvo.current = { email: "", id: null };
     setPagina("hero");
     setStep(0);
     setNome("");
@@ -474,40 +515,16 @@ export default function Home() {
             )}
 
             {/* CTAs: comunidade do segmento + mentora virtual */}
-            {conta === "jaexiste" && (
+            {AVISOS_CONTA[conta] && (
               <div className="salvar-aviso">
-                <span className="sa-ico">🔑</span>
+                <span className="sa-ico">{AVISOS_CONTA[conta].ico}</span>
                 <div className="sa-txt">
-                  <strong>Esse e-mail já tem conta na comunidade</strong>
-                  <p>Ao clicar, entre com o e-mail e a senha que você já usa lá. Se não lembrar, use “esqueci minha senha” na tela de login.</p>
+                  <strong>{AVISOS_CONTA[conta].titulo}</strong>
+                  <p>{AVISOS_CONTA[conta].texto}</p>
                 </div>
-              </div>
-            )}
-            {conta === "cpfexiste" && (
-              <div className="salvar-aviso">
-                <span className="sa-ico">🔑</span>
-                <div className="sa-txt">
-                  <strong>Esse CPF já tem conta na comunidade</strong>
-                  <p>Você já se cadastrou antes, com outro e-mail. Ao clicar, entre com o e-mail e a senha daquele cadastro. Se não lembrar da senha, use “esqueci minha senha” na tela de login.</p>
-                </div>
-              </div>
-            )}
-            {conta === "telexiste" && (
-              <div className="salvar-aviso">
-                <span className="sa-ico">🔑</span>
-                <div className="sa-txt">
-                  <strong>Esse WhatsApp já tem conta na comunidade</strong>
-                  <p>Você já se cadastrou antes, com outro e-mail. Ao clicar, entre com o e-mail e a senha daquele cadastro. Se não lembrar da senha, use “esqueci minha senha” na tela de login.</p>
-                </div>
-              </div>
-            )}
-            {conta === "falhou" && (
-              <div className="salvar-aviso">
-                <span className="sa-ico">⚠️</span>
-                <div className="sa-txt">
-                  <strong>Não conseguimos criar seu acesso à comunidade agora</strong>
-                  <p>Seu diagnóstico está pronto aqui embaixo. Para entrar na comunidade, tente de novo em alguns minutos ou faça seu cadastro direto por lá.</p>
-                </div>
+                <button type="button" className="sa-btn" onClick={voltarCadastro}>
+                  {AVISOS_CONTA[conta].botao}
+                </button>
               </div>
             )}
             <div className="cta-group">
