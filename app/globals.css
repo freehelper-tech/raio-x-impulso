@@ -192,7 +192,10 @@ body {
   transition: background 0.12s, border-color 0.12s, transform 0.12s;
   display: flex; align-items: center; gap: 0.75rem; text-align: left;
 }
-.opt-btn:hover { background: rgba(190,255,0,0.09); border-color: rgba(190,255,0,0.5); transform: translateX(3px); }
+/* Sem efeito de passar o mouse: ele ficava preso no ponto do último toque e fazia
+   uma opção da pergunta seguinte parecer já marcada. */
+.opt-btn { -webkit-tap-highlight-color: transparent; }
+.opt-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .opt-btn.selected { background: rgba(190,255,0,0.14); border-color: var(--verde); }
 .opt-letra {
   width: 27px; height: 27px; background: rgba(255,255,255,0.08); border-radius: 50%;
