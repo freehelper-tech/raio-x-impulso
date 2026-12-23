@@ -11,6 +11,10 @@
  *  - Usuário do banco (raiox_api) só tem permissão de INSERT.
  *  - Campos validados e parametrizados (sem SQL injection).
  *
+ * Privacidade: a chave da pessoa aqui é SÓ o e-mail. Nome, WhatsApp, CPF, senha
+ * e os dados de perfil (idade, renda, segmento, origem) vão apenas para a Klubs
+ * e não são gravados nesta base — só as respostas do diagnóstico.
+ *
  * Retorno: { ok: true, id } — o id serve para a etapa da comunidade (Klubs).
  */
 
@@ -40,7 +44,10 @@ async function getPool() {
     } catch {}
     poolPromise = null;
   }
-  poolPromise = sql.connect(DB_CONFIG).catch((err) => {
+  // Pool PRÓPRIO desta rota. sql.connect() usa o pool GLOBAL do mssql: se outra
+  // rota (com outro usuário de banco) conectar antes na mesma função, esta
+  // herdaria a conexão dela e o comando seria negado por permissão.
+  poolPromise = new sql.ConnectionPool(DB_CONFIG).connect().catch((err) => {
     poolPromise = null;
     throw err;
   });
@@ -60,7 +67,6 @@ async function comPool(fn) {
 }
 
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
-const digits = (v) => String(v ?? "").replace(/\D/g, "");
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 const OPT = {
@@ -84,21 +90,12 @@ export async function POST(req) {
     return Response.json({ ok: false, erro: "JSON inválido" }, { status: 400 });
   }
 
-  const nome = clean(body.nome, 120);
   const email = clean(body.email, 180).toLowerCase();
-  const whatsapp = clean(body.whatsapp, 20);
   const respostas = body.respostas || {};
 
   // Validações
-  if (nome.length < 2) {
-    return Response.json({ ok: false, erro: "Nome inválido" }, { status: 400 });
-  }
   if (!emailOk(email)) {
     return Response.json({ ok: false, erro: "E-mail inválido" }, { status: 400 });
-  }
-  const waDigits = digits(whatsapp);
-  if (whatsapp && ![10, 11].includes(waDigits.length)) {
-    return Response.json({ ok: false, erro: "WhatsApp inválido" }, { status: 400 });
   }
   if (body.lgpd !== true) {
     return Response.json(
@@ -129,9 +126,10 @@ export async function POST(req) {
     await comPool((pool) => {
       const request = pool.request();
       request
-      .input("nome", sql.NVarChar(120), nome)
+      // nome é NOT NULL na tabela: gravamos vazio (não guardamos o nome aqui).
+      .input("nome", sql.NVarChar(120), "")
       .input("email", sql.NVarChar(180), email)
-      .input("whatsapp", sql.NVarChar(20), whatsapp || null)
+      .input("whatsapp", sql.NVarChar(20), null)
       .input("tema_principal", sql.NVarChar(20), resultado.principal)
       .input("top3", sql.NVarChar(200), top3)
       .input("q1", sql.NVarChar(30), r.q1)
@@ -148,7 +146,7 @@ export async function POST(req) {
       .input("sd", sql.Int, resultado.scores.digital)
       .input("scr", sql.Int, resultado.scores.credito)
       .input("lgpd", sql.Bit, 1)
-      .input("origem", sql.NVarChar(60), clean(body.origem, 60) || "raio-x-impulso")
+      .input("origem", sql.NVarChar(60), "raio-x-impulso")
       .input("id", sql.UniqueIdentifier, id);
 
       return request.query(`

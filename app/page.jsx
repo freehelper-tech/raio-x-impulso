@@ -34,6 +34,8 @@ export default function Home() {
   const [enviando, setEnviando] = useState(false);
   const [laudo, setLaudo] = useState(null);
   const [diagId, setDiagId] = useState(null);
+  // "criada" = conta nova (login automático) | "jaexiste" | "falhou" | null
+  const [conta, setConta] = useState(null);
   const [dataLaudo, setDataLaudo] = useState("");
 
   const [loadShown, setLoadShown] = useState([]);
@@ -137,15 +139,17 @@ export default function Home() {
       const r = await fetch("/api/diagnostico", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome: nome.trim(), email: em, whatsapp, lgpd: true, respostas, origem: "raio-x-impulso" }),
+        // só e-mail + respostas: nome/WhatsApp/CPF/senha não vão para a nossa base
+        body: JSON.stringify({ email: em, lgpd: true, respostas }),
       });
       const d = await r.json().catch(() => ({}));
       if (d?.id) { setDiagId(d.id); idSalvo = d.id; }
     } catch {}
 
     // 2) cria o membro na comunidade (Klubs) com tudo que já coletamos
+    let situacao = "falhou";
     try {
-      await fetch("/api/klubs/criar", {
+      const rk = await fetch("/api/klubs/criar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -162,7 +166,11 @@ export default function Home() {
           respostas,
         }),
       });
+      const dk = await rk.json().catch(() => ({}));
+      if (dk?.criado) situacao = "criada";
+      else if (dk?.jaExiste) situacao = "jaexiste";
     } catch {}
+    setConta(situacao);
 
     setEnviando(false);
     setPagina("resultado");
@@ -175,6 +183,7 @@ export default function Home() {
     setNome("");
     setRespostas({});
     setPerfil({});
+    setConta(null);
     setEmail("");
     setWhatsapp("");
     setCpf("");
@@ -198,16 +207,14 @@ export default function Home() {
   }
 
   // CTA da comunidade: SSO gerado no servidor (cai logado direto nos cursos)
-  const linkComunidade = `/api/klubs/sso?${new URLSearchParams({
-    email: email.trim().toLowerCase(),
-    nome: nome.trim(),
-    ...(diagId ? { id: diagId } : {}),
-  }).toString()}`;
+  // Sem dados pessoais na URL: a identidade vem de um cookie seguro gravado pelo
+  // servidor quando a conta é criada. Quem já era membro cai na tela de login.
+  const linkComunidade = "/api/klubs/sso";
   // Mentora virtual (Lumi) — mesmo SSO; dest permite direcionar depois se houver rota própria
-  const linkMentor = `${linkComunidade}&dest=mentor`;
+  const linkMentor = `${linkComunidade}?dest=mentor`;
 
   // Vídeo específico: SSO com deep-link (a pessoa cai logada direto no vídeo)
-  const linkVideo = (path) => `${linkComunidade}&path=${encodeURIComponent(path)}`;
+  const linkVideo = (path) => `${linkComunidade}?path=${encodeURIComponent(path)}`;
 
   // Lista de vídeos do laudo, escolhida pelas respostas (gatilhos incluídos)
   const trilha = laudo
@@ -465,6 +472,24 @@ export default function Home() {
             )}
 
             {/* CTAs: comunidade do segmento + mentora virtual */}
+            {conta === "jaexiste" && (
+              <div className="salvar-aviso">
+                <span className="sa-ico">🔑</span>
+                <div className="sa-txt">
+                  <strong>Esse e-mail já tem conta na comunidade</strong>
+                  <p>Ao clicar, entre com o e-mail e a senha que você já usa lá. Se não lembrar, use “esqueci minha senha” na tela de login.</p>
+                </div>
+              </div>
+            )}
+            {conta === "falhou" && (
+              <div className="salvar-aviso">
+                <span className="sa-ico">⚠️</span>
+                <div className="sa-txt">
+                  <strong>Não conseguimos criar seu acesso à comunidade agora</strong>
+                  <p>Seu diagnóstico está pronto aqui embaixo. Para entrar na comunidade, tente de novo em alguns minutos ou faça seu cadastro direto por lá.</p>
+                </div>
+              </div>
+            )}
             <div className="cta-group">
               <a className="btn-comunidade cta-full" href={linkComunidade} target="_blank" rel="noreferrer">
                 Entrar na comunidade{perfil.segmento ? ` de ${perfil.segmento}` : ""} →

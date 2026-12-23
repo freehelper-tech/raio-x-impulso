@@ -12,32 +12,16 @@
  *   tempo-de-negocio, segmento-de-mercado
  *
  * Autenticação: token Bearer (KLUBS_API_TOKEN).
+ *
+ * Login automático: só quando a conta é criada aqui (201). E-mail que já é
+ * membro recebe { jaExiste: true } e vai para a tela de login da comunidade.
  */
 
-import crypto from "crypto";
 import { rotularRespostas, cpfValido } from "@/lib/diagnostico";
+import { criarSessao, cookieSessao, cookieLimpar } from "@/lib/sessao";
 
 const API_BASE = process.env.KLUBS_API_BASE || "https://comunidade.impulsostone.com.br/api/v1";
 const API_TOKEN = process.env.KLUBS_API_TOKEN;
-const SSO_URL = process.env.KLUBS_SSO_URL || "https://comunidade.impulsostone.com.br/api/sso";
-const SSO_SECRET = process.env.KLUBS_SSO_SECRET;
-const SSO_RETURN_URL = process.env.KLUBS_SSO_RETURN_URL || null; // opcional: onde cair após login
-
-// Gera a URL de SSO assinada (cai logado direto). Secret nunca vai ao navegador.
-// Formato Klubs: payload = base64url(JSON), signature = HMAC-SHA256(payload) hex.
-function gerarSsoUrl({ externalId, email, name }) {
-  if (!SSO_SECRET) return null;
-  const data = {
-    external_user_id: String(externalId || email),
-    email,
-    name,
-    timestamp: Math.floor(Date.now() / 1000), // validade de 5 min (gerado no clique)
-  };
-  if (SSO_RETURN_URL) data.return_url = SSO_RETURN_URL;
-  const payload = Buffer.from(JSON.stringify(data)).toString("base64url");
-  const signature = crypto.createHmac("sha256", SSO_SECRET).update(payload).digest("hex");
-  return `${SSO_URL}?payload=${payload}&signature=${signature}`;
-}
 // Valor fixo da "Comunidade Originadora". Trocar para "Raio-X Diagnóstico"
 // quando a Klubs criar essa opção no painel.
 const ORIGINADORA = process.env.KLUBS_COMUNIDADE_ORIGINADORA || "Freehelper";
@@ -191,9 +175,13 @@ export async function POST(req) {
       const produtoId = produtoDoEstagio(respostas.q2);
       await vincularProduto(memberId, produtoId);
 
-      // SSO: cai logado direto (sem tela de login).
-      const redirect = gerarSsoUrl({ externalId: diagId || memberId, email, name: nome });
-      return Response.json({ ok: true, criado: true, memberId, produtoId, redirect });
+      // Conta criada AGORA por esta pessoa: libera o login automático por 2h via
+      // cookie HttpOnly assinado (lib/sessao.js). A URL de SSO nunca vai na resposta.
+      const sessao = criarSessao({ email, nome, id: diagId || memberId });
+      return Response.json(
+        { ok: true, criado: true },
+        sessao ? { headers: { "Set-Cookie": cookieSessao(sessao) } } : undefined
+      );
     }
 
     // 422/409: pode ser "e-mail já existe" (tratar como já-membro) ou validação.
@@ -204,9 +192,12 @@ export async function POST(req) {
         .toLowerCase()
         .match(/exist|taken|cadastrad|registrad/);
       if (emailJaExiste || resp.status === 409) {
-        // Já é membro: manda logar via SSO mesmo assim.
-        const redirect = gerarSsoUrl({ externalId: diagId || email, email, name: nome });
-        return Response.json({ ok: true, jaExiste: true, redirect });
+        // Já é membro: NÃO damos login automático (quem digitou o e-mail pode não
+        // ser o dono da conta). A pessoa entra pela tela de login, com a senha dela.
+        return Response.json(
+          { ok: true, jaExiste: true },
+          { headers: { "Set-Cookie": cookieLimpar() } }
+        );
       }
       // Outra validação (ex.: opção fora da lista) — devolve pro cliente.
       const erros = {};

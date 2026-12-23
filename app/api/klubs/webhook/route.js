@@ -39,7 +39,10 @@ async function getPool() {
     } catch {}
     poolPromise = null;
   }
-  poolPromise = sql.connect(DB_CONFIG).catch((err) => {
+  // Pool PRÓPRIO desta rota. sql.connect() usa o pool GLOBAL do mssql: se outra
+  // rota (com outro usuário de banco) conectar antes na mesma função, esta
+  // herdaria a conexão dela e o comando seria negado por permissão.
+  poolPromise = new sql.ConnectionPool(DB_CONFIG).connect().catch((err) => {
     poolPromise = null;
     throw err;
   });
