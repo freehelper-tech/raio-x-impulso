@@ -1,0 +1,26 @@
+.entrada { min-height: 100vh; display: grid; place-items: center; background: #003D28; padding: 1rem; }
+.entrada form { width: min(100%, 340px); display: grid; gap: .7rem; color: #fff; }
+.entrada img { width: 130px; margin-bottom: 1rem; }
+.entrada h1 { font-size: 1.4rem; }
+.entrada input { padding: .85rem 1rem; border-radius: 10px; border: 1px solid #ffffff55; background: #fff; color: #10251a; font: inherit; }
+.entrada button { padding: .85rem; border: 0; border-radius: 10px; background: #BEFF00; color: #003D28; font: inherit; font-weight: 600; cursor: pointer; }
+.painel { min-height: 100vh; padding: 2rem max(1rem, calc((100% - 1120px) / 2)) 4rem; background: #fff; color: #10251a; }
+.painel h1 { font-size: 1.5rem; }
+.painel header p { color: #5b6b62; font-size: .9rem; margin-top: .2rem; }
+.painel .alerta { color: #a33a00; }
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; margin: 1.8rem 0; padding: 1.2rem 0; border-block: 1px solid #dfe6e1; }
+.numeros span, .numeros small { display: block; color: #5b6b62; font-size: .85rem; }
+.numeros b { font-size: 2.1rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.bloco { margin-bottom: 2.2rem; min-width: 0; }
+.bloco h2 { font-size: 1rem; margin-bottom: .8rem; }
+.vazio { color: #5b6b62; font-size: .9rem; }
+.colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 2.5rem; }
+.linha { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; font-size: .88rem; margin-bottom: .7rem; }
+.linha i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #00a35c; min-width: 2px; }
+.minutos { display: flex; align-items: flex-end; gap: 3px; height: 150px; overflow-x: auto; }
+.minutos div { flex: 1 0 12px; max-width: 40px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.minutos i { flex-shrink: 0; background: #00a35c; border-radius: 3px 3px 0 0; min-height: 2px; }
+.minutos span { font-size: .6rem; color: #5b6b62; writing-mode: vertical-rl; height: 32px; margin-top: 4px; }
+.rolar { overflow-x: auto; }
+.painel table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.painel th, .painel td { text-align: left; padding: .55rem .8rem .55rem 0; border-bottom: 1px solid #e6ece8; white-space: nowrap; }

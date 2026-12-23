@@ -1,0 +1,6 @@
+{
+  "regions": ["gru1"],
+  "headers": [
+    { "source": "/domingao/painel", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}
